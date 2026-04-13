@@ -1,0 +1,26 @@
+<view class="page">
+  <view wx:if="{{account}}" class="header-card">
+    <text class="title">{{account.userInfo.name || '当前账号'}}</text>
+    <text class="subtitle">{{account.phoneMasked}}</text>
+    <button size="mini" bindtap="goToAccounts">切换账号</button>
+  </view>
+
+  <view wx:if="{{!courses.length && !loading}}" class="empty-card">
+    <text class="title">还没有课程数据</text>
+    <text class="subtitle">下拉刷新，或检查当前账号是否已成功登录。</text>
+  </view>
+
+  <view
+    wx:for="{{courses}}"
+    wx:key="courseId"
+    class="course-card"
+    data-course-id="{{item.courseId}}"
+    data-class-id="{{item.classId}}"
+    data-course-name="{{item.courseName}}"
+    bindtap="openActivities"
+  >
+    <text class="course-name">{{item.courseName}}</text>
+    <text class="course-meta">{{item.teacherName}} · {{item.className}}</text>
+    <text class="course-meta">{{item.schoolName}}</text>
+  </view>
+</view>

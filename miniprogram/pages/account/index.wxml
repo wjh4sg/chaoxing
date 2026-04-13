@@ -1,0 +1,33 @@
+<view class="page">
+  <view class="page-header">
+    <text class="header-title">已绑定账号</text>
+    <button size="mini" disabled="{{mutating}}" bindtap="goToAddAccount">新增账号</button>
+  </view>
+
+  <view wx:if="{{accountsError}}" class="empty-card">
+    <text class="title">账号列表加载失败</text>
+    <text class="description">{{accountsError}}</text>
+    <button size="mini" bindtap="refreshAccounts">重试</button>
+  </view>
+
+  <view wx:if="{{!accounts.length && !loading && !accountsError}}" class="empty-card">
+    <text class="title">还没有绑定账号</text>
+    <text class="description">先回到登录页添加一个超星账号，再回来管理多账号切换。</text>
+    <button size="mini" bindtap="goToAddAccount">去新增账号</button>
+  </view>
+
+  <view wx:for="{{accounts}}" wx:key="accountId" class="account-card">
+    <view class="account-main">
+      <text class="account-name">{{item.userInfo.name || item.phoneMasked}}</text>
+      <text class="account-phone">{{item.phoneMasked}}</text>
+      <text class="account-status">
+        {{item.sessionStatus}}{{item.accountId === currentAccountId ? ' · 当前使用' : ''}}{{item.isDefault ? ' · 默认账号' : ''}}
+      </text>
+    </view>
+    <view class="action-row">
+      <button size="mini" disabled="{{loading || mutating}}" data-account-id="{{item.accountId}}" bindtap="onSwitch">切换</button>
+      <button size="mini" disabled="{{loading || mutating}}" data-account-id="{{item.accountId}}" bindtap="onSetDefault">设为默认</button>
+      <button size="mini" disabled="{{loading || mutating}}" type="warn" data-account-id="{{item.accountId}}" bindtap="onDelete">删除</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,441 @@
+.page {
+  min-height: 100vh;
+  padding: 48rpx 32rpx;
+  box-sizing: border-box;
+  background: #f7f8fa;
+}
+
+.page-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 24rpx;
+}
+
+.empty-card,
+.activity-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 12rpx 40rpx rgba(15, 23, 42, 0.08);
+  margin-bottom: 24rpx;
+}
+
+/* 活动头部 */
+.activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.activity-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.activity-meta {
+  display: block;
+  font-size: 28rpx;
+  color: #6b7280;
+  line-height: 1.7;
+  margin-top: 12rpx;
+}
+
+/* 状态徽标 */
+.badge {
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-primary {
+  background-color: #e6f4ff;
+  color: #1677ff;
+}
+
+.badge-success {
+  background-color: #f0f9eb;
+  color: #52c41a;
+}
+
+.badge-default {
+  background-color: #f5f5f5;
+  color: #999999;
+}
+
+/* 签到按钮 */
+.btn-sign {
+  margin-top: 16rpx;
+  background-color: #1677ff;
+  color: #ffffff;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.btn-sign::after {
+  border: none;
+}
+
+.btn-sign-code {
+  background-color: #722ed1;
+}
+
+.btn-sign-normal {
+  background-color: #16a34a;
+}
+
+.btn-sign-qr {
+  background-color: #0f766e;
+}
+
+.btn-sign-gesture {
+  background-color: #b45309;
+}
+
+.btn-sign-location {
+  background-color: #1677ff;
+}
+
+.btn-sign[disabled] {
+  opacity: 0.5;
+}
+
+/* 操作面板 */
+.action-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 32rpx 32rpx 0 0;
+  padding: 40rpx 32rpx calc(120rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -8rpx 40rpx rgba(0, 0, 0, 0.12);
+  z-index: 100;
+}
+
+.action-panel-title {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 28rpx;
+}
+
+.meta-loading-card {
+  padding: 20rpx 24rpx;
+  border-radius: 16rpx;
+  background: #f8fafc;
+  margin-bottom: 20rpx;
+}
+
+.panel-hint {
+  display: block;
+  margin-bottom: 20rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #6b7280;
+}
+
+.account-picker {
+  margin-bottom: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 20rpx;
+  background: #f8fafc;
+  border: 2rpx solid #e5e7eb;
+}
+
+.account-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.account-picker-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.account-picker-actions {
+  display: flex;
+  align-items: center;
+}
+
+.account-picker-link {
+  font-size: 24rpx;
+  color: #1677ff;
+  margin-left: 20rpx;
+}
+
+.account-picker-hint {
+  display: block;
+  margin-top: 12rpx;
+  margin-bottom: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #6b7280;
+}
+
+.account-option {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-top: 1rpx solid #e5e7eb;
+}
+
+.account-option:first-child {
+  border-top: none;
+}
+
+.account-option-body {
+  flex: 1;
+  min-width: 0;
+  margin-left: 12rpx;
+}
+
+.account-option-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #111827;
+}
+
+.account-option-meta {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #6b7280;
+}
+
+.account-status {
+  flex-shrink: 0;
+  font-size: 22rpx;
+}
+
+.account-status-idle {
+  color: #6b7280;
+}
+
+.account-status-processing {
+  color: #1677ff;
+}
+
+.account-status-success {
+  color: #16a34a;
+}
+
+.account-status-done {
+  color: #16a34a;
+}
+
+.account-status-auth {
+  color: #fa8c16;
+}
+
+.account-status-error {
+  color: #dc2626;
+}
+
+.input {
+  width: 100%;
+  min-height: 88rpx;
+  padding: 0 24rpx;
+  margin-bottom: 20rpx;
+  border: 2rpx solid #d7dce5;
+  border-radius: 16rpx;
+  box-sizing: border-box;
+  background: #fafafa;
+  font-size: 30rpx;
+}
+
+/* 定位相关 */
+.location-row {
+  margin-bottom: 20rpx;
+}
+
+.btn-location {
+  width: 100%;
+  background-color: #e6f4ff;
+  color: #1677ff;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: 2rpx dashed #91caff;
+}
+
+.btn-secondary {
+  width: 100%;
+  margin-bottom: 18rpx;
+  background-color: #f8fafc;
+  color: #111827;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: 2rpx solid #d7dce5;
+}
+
+.btn-secondary::after {
+  border: none;
+}
+
+.photo-name {
+  display: block;
+  margin-bottom: 18rpx;
+  font-size: 24rpx;
+  color: #0f766e;
+}
+
+.btn-location::after {
+  border: none;
+}
+
+.location-hint {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #faad14;
+  text-align: center;
+}
+
+.location-info {
+  background: #f0fdf4;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 20rpx;
+  border: 2rpx solid #b7eb8f;
+}
+
+.location-label {
+  display: block;
+  font-size: 26rpx;
+  color: #52c41a;
+  font-weight: 500;
+  margin-bottom: 8rpx;
+}
+
+.location-address {
+  display: block;
+  font-size: 28rpx;
+  color: #333333;
+  margin-bottom: 6rpx;
+}
+
+.location-coords {
+  display: block;
+  font-size: 22rpx;
+  color: #999999;
+  margin-bottom: 10rpx;
+}
+
+.btn-relocate {
+  color: #1677ff;
+  font-size: 24rpx;
+  text-decoration: underline;
+}
+
+/* 提交/取消按钮 */
+.btn-submit {
+  width: 100%;
+  background-color: #1677ff;
+  color: #ffffff;
+  border-radius: 16rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  margin-top: 12rpx;
+}
+
+.btn-submit::after {
+  border: none;
+}
+
+.btn-cancel {
+  width: 100%;
+  background-color: #f5f5f5;
+  color: #666666;
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  margin-top: 16rpx;
+}
+
+.btn-cancel::after {
+  border: none;
+}
+
+.captcha-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: 32rpx;
+  box-sizing: border-box;
+}
+
+.captcha-panel {
+  width: 100%;
+  max-width: 680rpx;
+  background: #ffffff;
+  border-radius: 28rpx;
+  padding: 32rpx;
+  box-sizing: border-box;
+}
+
+.captcha-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 20rpx;
+}
+
+.captcha-stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 20rpx;
+  background: #e5e7eb;
+  margin-bottom: 20rpx;
+}
+
+.captcha-bg {
+  width: 100%;
+  display: block;
+}
+
+.captcha-block {
+  position: absolute;
+  top: 0;
+  width: 112rpx;
+  height: 100%;
+}
+
+.captcha-error {
+  display: block;
+  margin-top: 12rpx;
+  color: #dc2626;
+  font-size: 24rpx;
+}
+
+.captcha-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.captcha-actions .btn-secondary,
+.captcha-actions .btn-cancel {
+  flex: 1;
+  width: auto;
+  margin-top: 0;
+  margin-bottom: 0;
+}

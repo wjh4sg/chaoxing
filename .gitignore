@@ -1,0 +1,23 @@
+# Node / cloud function dependencies
+node_modules/
+cloudfunctions/*/node_modules/
+
+# WeChat DevTools artifacts
+miniprogram_npm/
+project.private.config.json
+
+# Archived local/dev-only content
+.codebuddy/
+.rules/
+rules/
+docs/
+tests/
+cloudfunctions/*/tests/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs and temp files
+*.log
+*.tmp

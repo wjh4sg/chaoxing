@@ -1,0 +1,211 @@
+<view class="page">
+  <text class="page-title">{{courseName || '活动列表'}}</text>
+
+  <view wx:if="{{loading && !activities.length}}" class="empty-card">
+    <text class="activity-name">正在加载活动</text>
+    <text class="activity-meta">请稍候，正在获取课程签到活动。</text>
+  </view>
+
+  <view wx:if="{{!activities.length && !loading}}" class="empty-card">
+    <text class="activity-name">暂无活动数据</text>
+    <text class="activity-meta">下拉刷新加载签到活动。</text>
+    <button size="default" bindtap="loadActivities" style="margin-top:16rpx;padding:12rpx 32rpx;">点击加载活动</button>
+  </view>
+
+  <view wx:for="{{activities}}" wx:key="id" class="activity-card">
+    <view class="activity-header">
+      <text class="activity-name">{{item.name}}</text>
+      <view class="badge {{item.canSign ? 'badge-primary' : item.statusText === '已签到' ? 'badge-success' : 'badge-default'}}">
+        {{item.statusText}}
+      </view>
+    </view>
+    <button
+      wx:if="{{item.canSign && item.signType === 'normal'}}"
+      disabled="{{mutating}}"
+      class="btn-sign btn-sign-normal"
+      data-activity-id="{{item.id}}"
+      data-action-type="normal"
+      bindtap="openAction"
+    >
+      ✅ 普通签到
+    </button>
+    <button
+      wx:if="{{item.canSign && item.signType === 'qrCode'}}"
+      disabled="{{mutating}}"
+      class="btn-sign btn-sign-qr"
+      data-activity-id="{{item.id}}"
+      data-action-type="qrCode"
+      bindtap="openAction"
+    >
+      📷 二维码签到
+    </button>
+    <button
+      wx:if="{{item.canSign && item.signType === 'gesture'}}"
+      disabled="{{mutating}}"
+      class="btn-sign btn-sign-gesture"
+      data-activity-id="{{item.id}}"
+      data-action-type="gesture"
+      bindtap="openAction"
+    >
+      ✋ 手势签到
+    </button>
+    <button
+      wx:if="{{item.canSign && item.signType === 'location'}}"
+      disabled="{{mutating}}"
+      class="btn-sign btn-sign-location"
+      data-activity-id="{{item.id}}"
+      data-action-type="location"
+      bindtap="openAction"
+    >
+      📍 位置签到
+    </button>
+    <button
+      wx:if="{{item.canSign && item.signType === 'signCode'}}"
+      disabled="{{mutating}}"
+      class="btn-sign btn-sign-code"
+      data-activity-id="{{item.id}}"
+      data-action-type="signCode"
+      bindtap="openAction"
+    >
+      🔢 签到码签到
+    </button>
+  </view>
+
+  <view wx:if="{{activeActionId}}" class="action-panel">
+    <text class="action-panel-title">{{activeActionTitle || '签到操作'}}</text>
+
+    <view wx:if="{{signMetaLoading}}" class="meta-loading-card">
+      <text class="activity-meta">正在获取该活动的签到信息...</text>
+    </view>
+
+    <view wx:if="{{!signMetaLoading && actionAccounts.length}}" class="account-picker">
+      <view class="account-picker-header">
+        <text class="account-picker-title">参与签到账号（已选 {{selectedActionAccountCount}} 个）</text>
+        <view class="account-picker-actions">
+          <text class="account-picker-link" bindtap="selectAllActionAccounts">全选</text>
+          <text class="account-picker-link" bindtap="selectCurrentActionAccountOnly">仅当前</text>
+        </view>
+      </view>
+      <text class="account-picker-hint">参考原项目的代签逻辑：会按选中账号顺序依次校验并提交当前活动。</text>
+      <checkbox-group bindchange="onActionAccountsChange">
+        <label wx:for="{{actionAccounts}}" wx:key="accountId" class="account-option">
+          <checkbox
+            value="{{item.accountId}}"
+            checked="{{item.checked}}"
+            disabled="{{mutating || item.status === 'processing'}}"
+            color="#1677ff"
+          />
+          <view class="account-option-body">
+            <text class="account-option-title">{{item.displayName}}</text>
+            <text class="account-option-meta">
+              {{item.phoneMasked || item.accountId}}{{item.isCurrent ? ' · 当前账号' : ''}}{{item.isDefault ? ' · 默认账号' : ''}}
+            </text>
+          </view>
+          <text class="account-status account-status-{{item.status}}">{{item.statusText}}</text>
+        </label>
+      </checkbox-group>
+    </view>
+
+    <block wx:if="{{!signMetaLoading && activeActionType === 'normal'}}">
+      <text class="panel-hint">
+        {{activeSignMeta && activeSignMeta.requiresPhoto ? '该普通签到要求上传图片后提交。' : '该普通签到可直接提交。'}}
+      </text>
+      <block wx:if="{{activeSignMeta && activeSignMeta.requiresPhoto}}">
+        <button class="btn-secondary" loading="{{normalPhotoUploading}}" bindtap="chooseNormalPhoto">
+          {{normalPhotoUploading ? '上传中...' : (normalPhotoFileName ? '重新选择图片' : '选择签到图片')}}
+        </button>
+        <text wx:if="{{normalPhotoName}}" class="photo-name">已选择：{{normalPhotoName}}</text>
+      </block>
+      <button class="btn-submit" loading="{{mutating}}" bindtap="submitNormalSign">提交普通签到</button>
+    </block>
+
+    <block wx:if="{{!signMetaLoading && activeActionType === 'qrCode'}}">
+      <text class="panel-hint">
+        {{activeSignMeta && activeSignMeta.requiresLocation ? '该二维码签到需要扫码并提交位置。' : '请扫码或粘贴二维码中的 enc 参数。'}}
+      </text>
+      <button class="btn-secondary" bindtap="scanQrCode">扫描二维码</button>
+      <input class="input" data-field="enc" placeholder="二维码中的 enc 参数" value="{{enc}}" bindinput="onInput" />
+
+      <block wx:if="{{activeSignMeta && activeSignMeta.requiresLocation}}">
+        <view class="location-row" wx:if="{{!latitude}}">
+          <button class="btn-location" loading="{{locationLoading}}" bindtap="fetchLocation">
+            {{locationLoading ? '定位中...' : '📍 一键获取当前位置'}}
+          </button>
+          <text wx:if="{{!hasLocationPermission && !locationLoading}}" class="location-hint">定位权限被拒绝，请手动输入或前往设置开启</text>
+        </view>
+        <view wx:else class="location-info">
+          <text class="location-label">当前定位：</text>
+          <text class="location-address">{{address}}</text>
+          <text class="location-coords">{{latitude}} , {{longitude}}</text>
+          <text class="btn-relocate" bindtap="fetchLocation">重新定位</text>
+        </view>
+        <input class="input" data-field="latitude" placeholder="纬度（可自动获取）" value="{{latitude}}" bindinput="onInput" />
+        <input class="input" data-field="longitude" placeholder="经度（可自动获取）" value="{{longitude}}" bindinput="onInput" />
+        <input class="input" data-field="address" placeholder="详细地址" value="{{address}}" bindinput="onInput" />
+      </block>
+
+      <button class="btn-submit" loading="{{mutating}}" bindtap="submitQrCodeSign">提交二维码签到</button>
+    </block>
+
+    <block wx:if="{{!signMetaLoading && activeActionType === 'gesture'}}">
+      <text class="panel-hint">请输入学习通页面里的手势码顺序。</text>
+      <input class="input" data-field="gestureCode" placeholder="请输入手势码" value="{{gestureCode}}" bindinput="onInput" focus="{{true}}" />
+      <button class="btn-submit" loading="{{mutating}}" bindtap="submitGestureSign">提交手势签到</button>
+    </block>
+
+    <block wx:if="{{!signMetaLoading && activeActionType === 'location'}}">
+      <view class="location-row" wx:if="{{!latitude}}">
+        <button class="btn-location" loading="{{locationLoading}}" bindtap="fetchLocation">
+          {{locationLoading ? '定位中...' : '📍 一键获取当前位置'}}
+        </button>
+        <text wx:if="{{!hasLocationPermission && !locationLoading}}" class="location-hint">定位权限被拒绝，请手动输入或前往设置开启</text>
+      </view>
+      <view wx:else class="location-info">
+        <text class="location-label">当前定位：</text>
+        <text class="location-address">{{address}}</text>
+        <text class="location-coords">{{latitude}} , {{longitude}}</text>
+        <text class="btn-relocate" bindtap="fetchLocation">重新定位</text>
+      </view>
+      <input class="input" data-field="latitude" placeholder="纬度（可自动获取）" value="{{latitude}}" bindinput="onInput" />
+      <input class="input" data-field="longitude" placeholder="经度（可自动获取）" value="{{longitude}}" bindinput="onInput" />
+      <input class="input" data-field="address" placeholder="详细地址" value="{{address}}" bindinput="onInput" />
+      <button class="btn-submit" loading="{{mutating}}" bindtap="submitLocationSign">提交位置签到</button>
+    </block>
+
+    <block wx:if="{{!signMetaLoading && activeActionType === 'signCode'}}">
+      <text class="panel-hint">请输入老师提供的签到码。</text>
+      <input class="input" data-field="signCode" placeholder="请输入签到码" value="{{signCode}}" bindinput="onInput" focus="{{true}}" />
+      <button class="btn-submit" loading="{{mutating}}" bindtap="submitSignCode">提交签到码</button>
+    </block>
+
+    <button class="btn-cancel" disabled="{{mutating}}" bindtap="closeAction">取消</button>
+  </view>
+
+  <view wx:if="{{captchaVisible}}" class="captcha-mask">
+    <view class="captcha-panel">
+      <text class="captcha-title">请完成滑块验证</text>
+      <view wx:if="{{captchaLoading}}" class="captcha-empty">
+        <text class="activity-meta">正在加载验证码...</text>
+      </view>
+      <view wx:elif="{{captchaChallenge}}">
+        <view class="captcha-stage">
+          <image class="captcha-bg" src="{{captchaChallenge.shadeImageUrl}}" mode="widthFix" />
+          <image class="captcha-block" src="{{captchaChallenge.cutoutImageUrl}}" mode="heightFix" style="left: {{captchaSliderValue}}rpx;" />
+        </view>
+        <slider
+          min="0"
+          max="280"
+          show-value="{{false}}"
+          value="{{captchaSliderValue}}"
+          bindchange="submitCaptcha"
+          bindchanging="onCaptchaSliding"
+        />
+      </view>
+      <text wx:if="{{captchaError}}" class="captcha-error">{{captchaError}}</text>
+      <view class="captcha-actions">
+        <button class="btn-secondary" loading="{{captchaLoading}}" bindtap="refreshCaptchaChallenge">刷新验证码</button>
+        <button class="btn-cancel" disabled="{{captchaSubmitting}}" bindtap="cancelCaptcha">取消</button>
+      </view>
+    </view>
+  </view>
+</view>
